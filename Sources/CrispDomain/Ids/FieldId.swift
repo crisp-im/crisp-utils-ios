@@ -1,0 +1,34 @@
+import Foundation
+
+/// Identifies a field message.
+public struct FieldId:
+  Codable,
+  Hashable,
+  RawRepresentable,
+  CustomStringConvertible,
+  ExpressibleByStringLiteral,
+  CustomDebugStringConvertible,
+  Sendable
+{
+  public var rawValue: String
+
+  public init(_ value: String) {
+    self.rawValue = value
+  }
+
+  public init(stringLiteral value: String) {
+    self.rawValue = value
+  }
+
+  public init(rawValue value: String) {
+    self.rawValue = value
+  }
+
+  public var debugDescription: String {
+    self.rawValue
+  }
+
+  public var description: String {
+    self.rawValue
+  }
+}

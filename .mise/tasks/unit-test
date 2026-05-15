@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Run the AllTests test plan plus the macro tests on macOS"
+#MISE alias="test"
+
+set -euo pipefail
+
+swift test 2>&1 | xcbeautify

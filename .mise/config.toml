@@ -1,0 +1,14 @@
+[tools]
+swiftformat = "0.61.1"
+swiftlint = "0.63.2"
+xcbeautify = "3.2.1"
+
+[tasks.format]
+description = "Run swiftformat"
+alias = "f"
+run = ["swiftformat ."]
+
+[tasks.lint]
+description = "Run swiftlint"
+alias = "l"
+run = ["swiftlint lint --quiet"]
