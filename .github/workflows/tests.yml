@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Lint & Test
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up
+        uses: ./.github/actions/setup
+
+      - name: Check Swift formatting
+        run: mise run format --lint
+
+      - name: Lint Swift code
+        run: mise run lint
+
+      - name: Run tests
+        run: mise run test
+
+      - name: Lint podspecs
+        run: mise run lint-pods

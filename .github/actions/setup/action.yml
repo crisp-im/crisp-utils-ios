@@ -1,0 +1,16 @@
+name: Set up
+description: Install mise and the project's pinned tools
+runs:
+  using: composite
+  steps:
+    - name: Install Mise
+      shell: bash
+      run: brew install mise
+
+    - name: Install Mise Tools
+      shell: bash
+      run: |
+        mise settings experimental=true
+        mise install -q
+      env:
+        MISE_GITHUB_TOKEN: ${{ github.token }}

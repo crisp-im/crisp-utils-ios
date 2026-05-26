@@ -1,0 +1,29 @@
+name: Publish Pods
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to CocoaPods trunk
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up
+        uses: ./.github/actions/setup
+
+      - name: Publish pods
+        run: mise run publish-pods
+        env:
+          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
+          # The tag becomes each pod's version.
+          POD_VERSION: ${{ github.ref_name }}
