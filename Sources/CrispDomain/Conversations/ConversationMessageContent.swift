@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ConversationMessageContent: Equatable, Sendable {
+@frozen public enum ConversationMessageContent: Equatable, Sendable {
   public struct WebsiteAttachment: Codable, Equatable, Sendable {
     public var title: String
     public var website: String
@@ -105,7 +105,7 @@ public enum ConversationMessageContent: Equatable, Sendable {
   public struct PickerValue: Codable, Equatable, Sendable {
     public struct Choice: Codable, Equatable, Sendable {
       public struct Action: Codable, Equatable, Sendable {
-        public enum Kind: String, Codable, Equatable, Sendable {
+        @frozen public enum Kind: String, Codable, Equatable, Sendable {
           case link
           case frame
         }

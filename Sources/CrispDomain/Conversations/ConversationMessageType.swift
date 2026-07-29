@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ConversationMessageType: String, Codable, Equatable, Sendable {
+@frozen public enum ConversationMessageType: String, Codable, Equatable, Sendable {
   case animation
   case audio
   case carousel
