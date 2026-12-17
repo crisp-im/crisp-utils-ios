@@ -253,7 +253,39 @@ public extension ConversationMessageContent {
   }
 }
 
+public extension ConversationMessageContent {
+  /// The message type and previews, which are sibling keys of `content` in a message's JSON. We
+  /// need the type to know what to decode the content as.
+  struct DecodingConfiguration: Sendable {
+    public var messageType: ConversationMessageType
+    /// The link previews of the message. For a text message we turn the first one into the
+    /// attachment of a `.textWithAttachment` or `.textWithVideoAttachment`. For any other message
+    /// type we ignore them.
+    public var textMessagePreviews: [TextMessagePreview]?
+
+    public init(
+      messageType: ConversationMessageType,
+      textMessagePreviews: [TextMessagePreview]? = nil,
+    ) {
+      self.messageType = messageType
+      self.textMessagePreviews = textMessagePreviews
+    }
+  }
+}
+
+@available(iOS 15, macOS 12, macCatalyst 15, *)
+extension ConversationMessageContent: DecodableWithConfiguration {
+  /// Decodes the content as `configuration.messageType`. Every decode gets its own configuration,
+  /// so one decoder can decode on several threads at the same time.
+  public init(from decoder: any Decoder, configuration: DecodingConfiguration) throws {
+    try self.init(decoding: decoder, configuration: configuration)
+  }
+}
+
 extension ConversationMessageContent: Codable {
+  /// Decodes the content as the `messageType` of the `ConversationMessageDecodingContext` that is
+  /// stored in the decoder's `userInfo` for `ConversationMessageDecodingContext.userInfoKey`. We
+  /// call `fatalError` when the context or its `messageType` is missing.
   public init(from decoder: any Decoder) throws {
     guard
       let context = decoder.userInfo[ConversationMessageDecodingContext.userInfoKey]
@@ -266,11 +298,21 @@ extension ConversationMessageContent: Codable {
       """)
     }
 
+    try self.init(
+      decoding: decoder,
+      configuration: .init(
+        messageType: messageType,
+        textMessagePreviews: context.textMessagePreviews,
+      ),
+    )
+  }
+
+  private init(decoding decoder: any Decoder, configuration: DecodingConfiguration) throws {
     let container = try decoder.singleValueContainer()
 
-    switch messageType {
+    switch configuration.messageType {
     case .text:
-      if let preview = context.textMessagePreviews?.first {
+      if let preview = configuration.textMessagePreviews?.first {
         let attachment = ConversationMessageContent.WebsiteAttachment(
           title: preview.title,
           website: preview.website,
